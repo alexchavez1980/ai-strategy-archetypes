@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Strategy Archetypes</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@300;400;500&display=swap');
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --ink:#0e0e0e;--paper:#f4f1eb;--accent:#1a1aff;--muted:#6b6b6b;--rule:#d4d0c8;
+  --culture:#2563eb;--gov:#7c3aed;--native:#0891b2;--collab:#059669;--biz:#d97706
+}
+html,body{background:var(--paper);color:var(--ink);font-family:'DM Mono',monospace;font-size:13px;line-height:1.6;min-height:100vh}
+
+/* ── PAGE ── */
+.page{max-width:920px;margin:0 auto;padding:48px 32px}
+
+/* ── MASTHEAD ── */
+.masthead{border-bottom:2px solid var(--ink);padding-bottom:20px;margin-bottom:36px;display:flex;justify-content:space-between;align-items:flex-end}
+.masthead-title{font-family:'DM Serif Display',serif;font-size:28px;letter-spacing:-0.5px;line-height:1}
+.masthead-sub{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:2px;margin-top:4px}
+.pnum{font-family:'DM Serif Display',serif;font-size:72px;color:var(--rule);line-height:1;font-style:italic;user-select:none}
+
+/* ── TABS ── */
+.tabs{display:flex;gap:0;border-bottom:1px solid var(--rule);margin-bottom:32px;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{padding:10px 18px;cursor:pointer;font-family:'DM Mono',monospace;font-size:11px;font-weight:500;text-transform:uppercase;letter-spacing:1.5px;color:var(--muted);border:none;background:none;border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap;transition:color .15s,border-color .15s}
+.tab:hover{color:var(--ink)}
+.tab.active{color:var(--ink);border-bottom-color:var(--accent)}
+
+/* ── PROFILES ── */
+.profile{display:none;animation:fadeIn .2s ease}
+.profile.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── PROFILE HEADER ── */
+.profile-header{display:grid;grid-template-columns:1fr auto;gap:24px;align-items:start;margin-bottom:28px;padding-bottom:24px;border-bottom:1px solid var(--rule)}
+.profile-name{font-family:'DM Serif Display',serif;font-size:42px;letter-spacing:-1px;line-height:1;margin-bottom:6px}
+.profile-subtitle{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:2px}
+.tags{margin-top:14px}
+.tag{display:inline-block;font-size:10px;font-weight:500;letter-spacing:1.5px;text-transform:uppercase;padding:3px 8px;border:1px solid currentColor;border-radius:2px;margin-right:6px;margin-bottom:4px}
+
+/* ── BUDGET BARS ── */
+.budget-grid{display:flex;flex-direction:column;gap:6px;min-width:210px}
+.budget-row{display:flex;align-items:center;gap:8px;font-size:11px}
+.budget-label{width:130px;color:var(--muted);flex-shrink:0}
+.budget-bar-wrap{flex:1;height:5px;background:var(--rule);border-radius:2px;overflow:hidden}
+.budget-bar{height:100%;border-radius:2px;transition:width .4s ease}
+.budget-val{width:26px;text-align:right;font-weight:500}
+
+/* ── PROFILE BODY ── */
+.profile-body{display:grid;grid-template-columns:1fr 1fr;gap:28px}
+.section-label{font-size:10px;font-weight:500;text-transform:uppercase;letter-spacing:2.5px;color:var(--muted);margin-bottom:10px;padding-bottom:6px;border-bottom:1px solid var(--rule)}
+.desc-text{font-size:13px;line-height:1.7;color:#2a2a2a;margin-bottom:16px}
+.choices-list{list-style:none;display:flex;flex-direction:column;gap:5px}
+.choices-list li{font-size:11.5px;line-height:1.5;padding-left:14px;position:relative;color:#2a2a2a}
+.choices-list li::before{content:'→';position:absolute;left:0;color:var(--accent);font-size:10px;top:2px}
+
+/* ── ROADMAP ── */
+.right-col{border-left:1px solid var(--rule);padding-left:28px}
+.roadmap-row{display:flex;gap:10px;margin-bottom:10px;align-items:flex-start}
+.phase-pill{font-size:9px;font-weight:500;text-transform:uppercase;letter-spacing:1px;padding:2px 7px;border-radius:2px;white-space:nowrap;flex-shrink:0;margin-top:2px}
+.phase-1{background:#e0e7ff;color:#3730a3}
+.phase-2{background:#ede9fe;color:#5b21b6}
+.phase-3{background:#d1fae5;color:#065f46}
+.phase-text{font-size:11.5px;line-height:1.5}
+
+/* ── TENSION BOX ── */
+.tension-box{background:#fff;border:1px solid var(--rule);padding:12px 14px;margin-top:18px;font-size:11.5px;line-height:1.6}
+.tension-title{font-size:10px;font-weight:500;text-transform:uppercase;letter-spacing:2px;color:var(--muted);margin-bottom:6px}
+
+/* ── FOOTER ── */
+.doc-footer{margin-top:52px;padding-top:16px;border-top:1px solid var(--rule);display:flex;justify-content:space-between;align-items:center;font-size:10px;color:var(--muted);letter-spacing:1px;text-transform:uppercase}
+
+/* ── RESPONSIVE ── */
+@media(max-width:640px){
+  .page{padding:28px 20px}
+  .masthead{flex-direction:column;align-items:flex-start;gap:8px}
+  .pnum{font-size:48px}
+  .profile-header{grid-template-columns:1fr}
+  .profile-body{grid-template-columns:1fr}
+  .right-col{border-left:none;border-top:1px solid var(--rule);padding-left:0;padding-top:20px}
+  .tabs .tab{padding:8px 12px;font-size:10px}
+  .profile-name{font-size:32px}
+  .budget-label{width:110px}
+}
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- MASTHEAD -->
+  <div class="masthead">
+    <div>
+      <div class="masthead-title">AI Strategy Archetypes</div>
+      <div class="masthead-sub">Ingeniería inversa · 5 perfiles · Test de asignación presupuestaria</div>
+    </div>
+    <div class="pnum" id="pnum">01</div>
+  </div>
+
+  <!-- TABS -->
+  <div class="tabs">
+    <button class="tab active" onclick="show(0)">01 · El Arquitecto</button>
+    <button class="tab" onclick="show(1)">02 · El Activista</button>
+    <button class="tab" onclick="show(2)">03 · El Custodio</button>
+    <button class="tab" onclick="show(3)">04 · El Pragmático</button>
+    <button class="tab" onclick="show(4)">05 · El Visionario</button>
+  </div>
+
+  <!-- ═══════════════════════════════════════════
+       01 · EL ARQUITECTO
+  ════════════════════════════════════════════ -->
+  <div class="profile active" id="p0">
+    <div class="profile-header">
+      <div>
+        <div class="profile-name">El Arquitecto</div>
+        <div class="profile-subtitle">Equilibrio sistémico · Transformación sostenible</div>
+        <div class="tags">
+          <span class="tag" style="color:var(--culture)">Cultura</span>
+          <span class="tag" style="color:var(--gov)">Gobernanza</span>
+          <span class="tag" style="color:var(--native)">Sistemas</span>
+          <span class="tag" style="color:var(--collab);font-weight:700;border-width:2px">Colaboración ↑</span>
+          <span class="tag" style="color:var(--biz)">Negocio</span>
+        </div>
+      </div>
+      <div class="budget-grid">
+        <div class="budget-row"><span class="budget-label">AI First Culture</span><div class="budget-bar-wrap"><div class="budget-bar" style="width:76%;background:var(--culture)"></div></div><span class="budget-val">$19</span></div>
+        <div class="budget-row"><span class="budget-label">Gobernanza</span><div class="budget-bar-wrap"><div class="budget-bar" style="width:60%;background:var(--gov)"></div></div><span class="budget-val">$15</span></div>
+        <div class="budget-row"><span class="budget-label">AI Native Systems</span><div class="budget-bar-wrap"><div class="budget-bar" style="width:80%;background:var(--native)"></div></div><span class="budget-val">$20</span></div>
+        <div class="budget-row"><span class="budget-label">Collab. Intelligence</span><div class="budget-bar-wrap"><div class="budget-bar" style="width:100%;background:var(--collab)"></div></div><span class="budget-val">$30</span></div>
+        <div class="budget-row"><span class="budget-label">Modelo de Negocio</span><div class="budget-bar-wrap"><div class="budget-bar" style="width:64%;background:var(--biz)"></div></div><span class="budget-val">$16</span></div>
+      </div>
+    </div>
+    <div class="profile-body">
+      <div>
+        <div class="section-label">Perfil</div>
+        <p class="desc-text">Distribuye los recursos de forma equilibrada sin que ninguna dimensión quede por debajo de un umbral mínimo funcional. Entiende la empresa agéntica como un sistema donde cada capa habilita a las demás. Su inversión más alta cae en Collaborative Intelligence, lo que revela que el valor lo sitúa en la interfaz humano-agente más que en la tecnología per se.</p>
+        <p class="desc-text">No apuesta a la revolución inmediata: prefiere construir capacidades que se sostengan. Empieza por pilotos acotados, consolida aprendizajes y escala sobre evidencia. Tolerancia media al riesgo y alta sensibilidad a la sostenibilidad organizacional.</p>
+        <div class="section-label" style="margin-top:16px">Decisiones características</div>
+        <ul class="choices-list">
+          <li>Red de early adopters con incentivos por uso (no taller masivo)</li>
+          <li>Lineamientos generales + responsable asignado (no framework completo)</li>
+          <li>Licencias para grupo piloto acotado (no plataforma enterprise)</li>
+          <li>Equipo agéntico piloto como prueba de concepto</li>
+          <li>Centro de Excelencia de IA como destino de escala</li>
+        </ul>
+      </div>
+      <div class="right-col">
+        <div class="section-label">Roadmap típico</div>
+        <div class="roadmap-row"><span class="phase-pill phase-1">Mes 1–2</span><span class="phase-text">Cimientos: adopción cultural mínima viable, gobernanza básica y pilotos técnicos aislados</span></div>
+        <div class="roadmap-row"><span class="phase-pill phase-2">Mes 3–5</span><span class="phase-text">Construcción: intensificar formación, process mining y primer equipo agéntico</span></div>
+        <div class="roadmap-row"><span class="phase-pill phase-3">Mes 6–12</span><span class="phase-text">Escala: optimizar workflows, CoE operativo, automatización inteligente en operaciones</span></div>
+        <div class="tension-box">
+          <div class="tension-title">Tensión central</div>
+          El equilibrio puede percibirse como falta de convicción desde arriba. El Arquitecto necesita comunicar un norte claro aunque invierta de forma distribuida; de lo contrario el portafolio balanceado luce como indecisión ante el C-suite.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════
+       02 · EL ACTIVISTA
+  ════════════════════════════════════════════ -->
+  <div class="profile" id="p1">
+    <div class="profile-header">
+      <div>
+        <div class="profile-name">El Activista</div>
+        <div class="profile-subtitle">Cultura primero · Cambio desde las personas</div>
+        <div class="tags">
+          <span class="tag" style="color:var(--culture);font-weight:700;border-width:2px">Cultura ↑↑</span>
+          <span class="tag" style="color:var(--gov)">Gobernanza</span>
+          <span class="tag" style="color:var(--native);opacity:0.5">Sistemas ↓</span>
+          <span class="tag" style="color:var(--collab)">Colaboración</span>
+          <span class="tag" style="color:var(--biz);opacity:0.5">Negocio ↓</span>
+        </div>
+      </div>
+      <div class="budget-grid">
+        <div class="budget-row"><span class="budget-label">AI First Culture</span><div class="budget-bar-wrap"><div class="budget-bar" style="width:100%;background:var(--culture)"></div></div><span class="budget-val">$37</span></div>
+        <div class="budget-row"><span class="budget-label">Gobernanza</span><div class="budget-bar-wrap"><div class="budget-bar" style="width:48%;background:var(--gov)"></div></div><span class="budget-val">$13</span></div>
+        <div class="budget-row"><span class="budget-label">AI Native Systems</span><div class="budget-bar-wrap"><div class="budget-bar" style="width:24%;background:var(--native)"></div></div><span class="budget-val">$6</span></div>
+        <div class="budget-row"><span class="budget-label">Collab. Intelligence</span><div class="budget-bar-wrap"><div class="budget-bar" style="width:73%;background:var(--collab)"></div></div><span class="budget-val">$27</span></div>
+        <div class="budget-row"><span class="budget-label">Modelo de Negocio</span><div class="budget-bar-wrap"><div class="budget-bar" style="width:30%;background:var(--biz)"></div></div><span class="budget-val">$17</span></div>
+      </div>
+    </div>
+    <div class="profile-body">
+      <div>
+        <div class="section-label">Perfil</div>
+        <p class="desc-text">Concentra la inversión máxima en cultura: convencido de que la tecnología sin adopción no genera valor. Combina capacitación masiva, change management estructurado y laboratorio de innovación. Cree que si las personas están alineadas, el resto puede crecer de forma orgánica.</p>
+        <p class="desc-text">Invierte poco en infraestructura técnica y en modelo de negocio, asumiendo que las herramientas vendrán solas o que ese no es su problema en esta etapa. Alta empatía organizacional, baja urgencia por resultados financieros inmediatos.</p>
+        <div class="section-label" style="margin-top:16px">Decisiones características</div>
+        <ul class="choices-list">
+          <li>Programa completo de change management con champions por área</li>
+          <li>Taller básico de copilots para toda la empresa</li>
+          <li>Lab de innovación dedicado o hackathons trimestrales</li>
+          <li>Mentores de IA embebidos en cada equipo de negocio</li>
+          <li>Infraestructura mínima: acceso a APIs o licencias piloto acotado</li>
+        </ul>
+      </div>
+      <div class="right-col">
+        <div class="section-label">Roadmap típico</div>
+        <div class="roadmap-row"><span class="phase-pill phase-1">Mes 1–2</span><span class="phase-text">Activar champions, comunicación interna masiva, talleres de sensibilización</span></div>
+        <div class="roadmap-row"><span class="phase-pill phase-2">Mes 3–5</span><span class="phase-text">Hackathons, intraemprendedores, primeros proyectos bottom-up emergentes</span></div>
+        <div class="roadmap-row"><span class="phase-pill phase-3">Mes 6–12</span><span class="phase-text">Escalar los proyectos más prometedores; recién entonces invertir en infraestructura</span></div>
+        <div class="tension-box">
+          <div class="tension-title">Tensión central</div>
+          El riesgo es el entusiasmo sin infraestructura: la gente quiere usar IA pero no tiene las herramientas adecuadas. El Activista debe justificar el ROI ante un CFO que esperaba automatización, no talleres.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════
+       03 · EL CUSTODIO
+  ════════════════════════════════════════════ -->
+  <div class="profile" id="p2">
+    <div class="profile-header">
+      <div>
+        <div class="profile-name">El Custodio</div>
+        <div class="profile-subtitle">Gobernanza primero · IA controlada y auditable</div>
+        <div class="tags">
+          <span class="tag" style="color:var(--culture);opacity:0.5">Cultura ↓</span>
+          <span class="tag" style="color:var(--gov);font-weight:700;border-width:2px">Gobernanza ↑↑</span>
+          <span class="tag" style="color:var(--native)">Sistemas</span>
+          <span class="tag" style="color:var(--collab);opacity:0.5">Colaboración ↓</span>
+          <span class="tag" style="color:var(--biz);opacity:0.5">Negocio ↓</span>
+        </div>
+      </div>
+      <div class="budget-grid">
+        <div class="budget-row"><span class="budget-label">AI First Culture</span><div class="budget-bar-wrap"><div class="budget-bar" style="width:24%;background:var(--culture)"></div></div><span class="budget-val">$7</span></div>
+        <div class="budget-row"><span class="budget-label">Gobernanza</span><div class="budget-bar-wrap"><div class="budget-bar" style="width:100%;background:var(--gov)"></div></div><span class="budget-val">$32</span></div>
+        <div class="budget-row"><span class="budget-label">AI Native Systems</span><div class="budget-bar-wrap"><div class="budget-bar" style="width:84%;background:var(--native)"></div></div><span class="budget-val">$29</span></div>
+        <div class="budget-row"><span class="budget-label">Collab. Intelligence</span><div class="budget-bar-wrap"><div class="budget-bar" style="width:36%;background:var(--collab)"></div></div><span class="budget-val">$18</span></div>
+        <div class="budget-row"><span class="budget-label">Modelo de Negocio</span><div class="budget-bar-wrap"><div class="budget-bar" style="width:28%;background:var(--biz)"></div></div><span class="budget-val">$14</span></div>
+      </div>
+    </div>
+    <div class="profile-body">
+      <div>
+        <div class="section-label">Perfil</div>
+        <p class="desc-text">Invierte de forma dominante en gobernanza e infraestructura de datos. Entiende la IA como un riesgo a gestionar antes que una oportunidad a capturar. Framework completo, comité de IA, monitoreo continuo, logs centralizados y matriz de autonomía por proceso son sus prioridades.</p>
+        <p class="desc-text">Frecuente en sectores regulados, organizaciones con alta exposición legal o equipos que atravesaron incidentes con sistemas autónomos. Genera confianza institucional pero puede bloquear la velocidad de adopción si el marco regulatorio interno precede a los casos de uso.</p>
+        <div class="section-label" style="margin-top:16px">Decisiones características</div>
+        <ul class="choices-list">
+          <li>Framework completo: políticas, comité de IA y auditoría externa</li>
+          <li>Plataforma de monitoreo continuo con alertas automáticas</li>
+          <li>Logs centralizados con trazabilidad de decisiones</li>
+          <li>Mapeo proceso a proceso con matriz de riesgo y autonomía calibrada</li>
+          <li>Data lakehouse unificado como base de datos robusta y auditable</li>
+        </ul>
+      </div>
+      <div class="right-col">
+        <div class="section-label">Roadmap típico</div>
+        <div class="roadmap-row"><span class="phase-pill phase-1">Mes 1–2</span><span class="phase-text">Establecer framework de gobernanza, roles y comité; definir niveles de autonomía</span></div>
+        <div class="roadmap-row"><span class="phase-pill phase-2">Mes 3–5</span><span class="phase-text">Implementar infraestructura de datos y monitoreo; habilitar primeros pilotos bajo control estricto</span></div>
+        <div class="roadmap-row"><span class="phase-pill phase-3">Mes 6–12</span><span class="phase-text">Ampliar cobertura de agentes auditados; incorporar cultura y capacitación sobre base segura</span></div>
+        <div class="tension-box">
+          <div class="tension-title">Tensión central</div>
+          El Custodio puede construir el marco más sólido del mercado y que nadie lo use. Sin inversión suficiente en cultura y casos de uso de negocio, el framework se convierte en burocracia que frena la adopción en vez de habilitarla.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════
+       04 · EL PRAGMÁTICO
+  ════════════════════════════════════════════ -->
+  <div class="profile" id="p3">
+    <div class="profile-header">
+      <div>
+        <div class="profile-name">El Pragmático</div>
+        <div class="profile-subtitle">ROI primero · Resultados rápidos · Escala después</div>
+        <div class="tags">
+          <span class="tag" style="color:var(--culture);opacity:0.5">Cultura ↓</span>
+          <span class="tag" style="color:var(--gov);opacity:0.5">Gobernanza ↓</span>
+          <span class="tag" style="color:var(--native)">Sistemas</span>
+          <span class="tag" style="color:var(--collab)">Colaboración</span>
+          <span class="tag" style="color:var(--biz);font-weight:700;border-width:2px">Negocio ↑↑</span>
+        </div>
+      </div>
+      <div class="budget-grid">
+        <div class="budget-row"><span class="budget-label">AI First Culture</span><div class="budget-bar-wrap"><div class="budget-bar" style="width:20%;background:var(--culture)"></div></div><span class="budget-val">$6</span></div>
+        <div class="budget-row"><span class="budget-label">Gobernanza</span><div class="budget-bar-wrap"><div class="budget-bar" style="width:16%;background:var(--gov)"></div></div><span class="budget-val">$5</span></div>
+        <div class="budget-row"><span class="budget-label">AI Native Systems</span><div class="budget-bar-wrap"><div class="budget-bar" style="width:68%;background:var(--native)"></div></div><span class="budget-val">$22</span></div>
+        <div class="budget-row"><span class="budget-label">Collab. Intelligence</span><div class="budget-bar-wrap"><div class="budget-bar" style="width:52%;background:var(--collab)"></div></div><span class="budget-val">$28</span></div>
+        <div class="budget-row"><span class="budget-label">Modelo de Negocio</span><div class="budget-bar-wrap"><div class="budget-bar" style="width:100%;background:var(--biz)"></div></div><span class="budget-val">$39</span></div>
+      </div>
+    </div>
+    <div class="profile-body">
+      <div>
+        <div class="section-label">Perfil</div>
+        <p class="desc-text">Concentra la inversión en modelo de negocio y sistemas: quiere resultados medibles antes que transformación cultural. Lanza múltiples pilotos simultáneos en áreas de alto impacto, apunta a productos AI-native y monetización de datos. Opera con gobernanza mínima y asume que la cultura se ajusta sola al ver los resultados.</p>
+        <p class="desc-text">Frecuente en startups, empresas con presión de inversores o líderes con mandato explícito de crecimiento a corto plazo. Alta velocidad de ejecución y tolerancia al riesgo elevada. El peligro está en la deuda técnica y cultural que acumula.</p>
+        <div class="section-label" style="margin-top:16px">Decisiones características</div>
+        <ul class="choices-list">
+          <li>3 pilotos simultáneos en áreas de alto impacto</li>
+          <li>Desarrollo de un producto completamente nuevo AI-native</li>
+          <li>Plataforma enterprise unificada para toda la empresa</li>
+          <li>Co-creación con clientes de experiencias aumentadas con IA</li>
+          <li>Reingeniería end-to-end de un dominio completo del negocio</li>
+        </ul>
+      </div>
+      <div class="right-col">
+        <div class="section-label">Roadmap típico</div>
+        <div class="roadmap-row"><span class="phase-pill phase-1">Mes 1–2</span><span class="phase-text">Lanzar pilotos de negocio en paralelo; plataforma técnica desde el día uno</span></div>
+        <div class="roadmap-row"><span class="phase-pill phase-2">Mes 3–5</span><span class="phase-text">Iterar sobre resultados; agregar features de IA a productos existentes</span></div>
+        <div class="roadmap-row"><span class="phase-pill phase-3">Mes 6–12</span><span class="phase-text">Escalar lo que probó ROI; abordar cultura y gobernanza como deuda pendiente</span></div>
+        <div class="tension-box">
+          <div class="tension-title">Tensión central</div>
+          Sin gobernanza ni cultura, los pilotos exitosos no se institucionalizan: dependen de pocas personas y acumulan riesgo operativo. El Pragmático necesita un Custodio o un Arquitecto en su equipo para no quemar el motor que construyó.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════
+       05 · EL VISIONARIO
+  ════════════════════════════════════════════ -->
+  <div class="profile" id="p4">
+    <div class="profile-header">
+      <div>
+        <div class="profile-name">El Visionario</div>
+        <div class="profile-subtitle">Infraestructura como ventaja · Tecnología nativa</div>
+        <div class="tags">
+          <span class="tag" style="color:var(--culture)">Cultura</span>
+          <span class="tag" style="color:var(--gov)">Gobernanza</span>
+          <span class="tag" style="color:var(--native);font-weight:700;border-width:2px">Sistemas ↑↑</span>
+          <span class="tag" style="color:var(--collab);opacity:0.5">Colaboración ↓</span>
+          <span class="tag" style="color:var(--biz)">Negocio</span>
+        </div>
+      </div>
+      <div class="budget-grid">
+        <div class="budget-row"><span class="budget-label">AI First Culture</span><div class="budget-bar-wrap"><div class="budget-bar" style="width:36%;background:var(--culture)"></div></div><span class="budget-val">$13</span></div>
+        <div class="budget-row"><span class="budget-label">Gobernanza</span><div class="budget-bar-wrap"><div class="budget-bar" style="width:36%;background:var(--gov)"></div></div><span class="budget-val">$13</span></div>
+        <div class="budget-row"><span class="budget-label">AI Native Systems</span><div class="budget-bar-wrap"><div class="budget-bar" style="width:100%;background:var(--native)"></div></div><span class="budget-val">$44</span></div>
+        <div class="budget-row"><span class="budget-label">Collab. Intelligence</span><div class="budget-bar-wrap"><div class="budget-bar" style="width:24%;background:var(--collab)"></div></div><span class="budget-val">$16</span></div>
+        <div class="budget-row"><span class="budget-label">Modelo de Negocio</span><div class="budget-bar-wrap"><div class="budget-bar" style="width:28%;background:var(--biz)"></div></div><span class="budget-val">$14</span></div>
+      </div>
+    </div>
+    <div class="profile-body">
+      <div>
+        <div class="section-label">Perfil</div>
+        <p class="desc-text">Invierte de forma dominante en AI Native Systems: data lakehouse, plataforma enterprise, protocolos agénticos, integración de sistemas. Cree que la infraestructura tecnológica correcta es la condición necesaria de todo lo demás. Cultura y gobernanza aparecen como capas secundarias sobre una base técnica ya resuelta.</p>
+        <p class="desc-text">Frecuente en CTOs con background de ingeniería o líderes provenientes de empresas tech-first. Genera ventajas competitivas de largo plazo pero puede subestimar la fricción organizacional. El riesgo es construir una arquitectura de primer nivel que la organización no está lista para operar.</p>
+        <div class="section-label" style="margin-top:16px">Decisiones características</div>
+        <ul class="choices-list">
+          <li>Plataforma enterprise unificada para toda la empresa</li>
+          <li>Data lakehouse unificado con pipelines automatizados</li>
+          <li>Migración completa a protocolos agénticos (MCP/A2A)</li>
+          <li>API gateway centralizado para servicios de IA</li>
+          <li>Certificaciones en IA para líderes de equipo (cultura técnica)</li>
+        </ul>
+      </div>
+      <div class="right-col">
+        <div class="section-label">Roadmap típico</div>
+        <div class="roadmap-row"><span class="phase-pill phase-1">Mes 1–2</span><span class="phase-text">Plataforma de datos y licencias enterprise desde el inicio; arquitectura agéntica definida</span></div>
+        <div class="roadmap-row"><span class="phase-pill phase-2">Mes 3–5</span><span class="phase-text">Conectar sistemas críticos; habilitar RAG y primeras integraciones sobre base sólida</span></div>
+        <div class="roadmap-row"><span class="phase-pill phase-3">Mes 6–12</span><span class="phase-text">Activar casos de uso de negocio sobre infraestructura lista; escalar cultura técnica</span></div>
+        <div class="tension-box">
+          <div class="tension-title">Tensión central</div>
+          La infraestructura perfecta sin casos de uso que la justifiquen es difícil de defender en un presupuesto anual. El Visionario necesita mostrar ROI incremental mientras construye; de lo contrario el proyecto técnico se percibe como gasto, no como inversión.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <div class="doc-footer">
+    <span>Data &amp; AI Strategy · UdeSA 2025</span>
+    <span>5 arquetipos · $100 presupuesto base</span>
+  </div>
+
+</div>
+
+<script>
+function show(i) {
+  document.querySelectorAll('.profile').forEach((p,j) => p.classList.toggle('active', i===j));
+  document.querySelectorAll('.tab').forEach((t,j) => t.classList.toggle('active', i===j));
+  document.getElementById('pnum').textContent = String(i+1).padStart(2,'0');
+}
+</script>
+</body>
+</html>
